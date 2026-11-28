@@ -541,3 +541,28 @@ dialog::backdrop {
 .task-list {
   min-height:200px
 }
+.search-row { display:flex; gap:8px; align-items:center }
+.search-row input { min-width:0; flex:1 }
+.search-row button { white-space:nowrap }
+.result-summary { font-size:14px; color:#526557; margin:12px 0 }
+.state-tag { padding:2px 7px; border-radius:5px; font-weight:600 }
+.deadline-overdue { background:#fff0ed; color:#9b3423 }
+.deadline-today { background:#fff1d8; color:#825000 }
+.deadline-soon { background:#fff6e4; color:#805616 }
+.deadline-upcoming { background:#eef3f7; color:#456075 }
+.is-done .deadline-done { background:#edf5ec; color:#326646 }
+body { font-size:16px }
+label,input,textarea,.primary,.secondary,.danger,.refresh,.filters button,
+.task-meta,.state-tag,.task-description,.task-actions button,.feedback,
+.intro-copy,.section-copy,.sort-label,.demo-note { font-size:14px }
+input,textarea { font-size:16px }
+.task-actions button,.filters button,.refresh { min-height:44px }
+.complete-button { flex-basis:32px; height:32px }
+.list-toolbar { flex-wrap:wrap }
+@media(max-width:400px) {
+  .panel { padding:16px }
+  .task { flex-wrap:wrap }
+  .task-actions { flex-direction:row; margin-left:42px; width:calc(100% - 42px) }
+  .search-row { flex-wrap:wrap }
+  .search-row input { flex-basis:100% }
+}

@@ -61,6 +61,30 @@ test('실행 중인 Next.js API와 DB 통합 검증', { skip: !base && 'TEST_BAS
       const response = await fetch(root + '/api/health'); assert.equal(response.status, 200);
       assert.equal((await response.json()).app, 'task-note-next');
     });
+    await t.test('서로 다른 5개 세션의 동시 등록과 조회가 분리된다', async () => {
+      const clients = await Promise.all(Array.from({ length: 5 }, async (_, index) => {
+        const response = await fetch(root + '/api/tasks');
+        assert.equal(response.status, 200);
+        const session = response.headers.get('set-cookie').split(';')[0];
+        return { session, index, id: null };
+      }));
+      try {
+        const results = await Promise.allSettled(clients.map(async client => {
+          const result = await request('', 'POST', { ...input, title: `동시 검증 ${client.index}` }, { Cookie: client.session });
+          assert.equal(result.status, 201);
+          client.id = (await result.json()).task.id;
+          const list = await fetch(root + '/api/tasks', { headers: { Cookie: client.session } });
+          const items = (await list.json()).tasks;
+          assert.equal(items.length, 1);
+          assert.equal(items[0].id, client.id);
+        }));
+        for (const result of results) if (result.status === 'rejected') throw result.reason;
+      } finally {
+        await Promise.all(clients.filter(client => client.id).map(async client => {
+          assert.equal((await request('/' + client.id, 'DELETE', undefined, { Cookie: client.session })).status, 204);
+        }));
+      }
+    });
     await t.test('삭제 후 다시 조회되지 않는다', async () => {
       const deleted = await request('/' + id, 'DELETE'); assert.equal(deleted.status, 204);
       const list = await fetch(root + '/api/tasks', { headers: { Cookie: cookie } });
